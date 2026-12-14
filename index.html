@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15171c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="タイピング">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>エンドレス・タイピング</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='%231e2128'/%3E%3Crect x='3' y='3' width='58' height='52' rx='13' fill='%237aa7ff'/%3E%3Ctext x='32' y='42' font-family='Menlo,monospace' font-size='34' font-weight='700' text-anchor='middle' fill='%2315171c'%3EA%3C/text%3E%3Crect x='24' y='46' width='16' height='3' rx='1.5' fill='%2315171c'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #15171c; --panel: #1e2128; --line: #2c3039; --text: #e7e9ee; --sub: #8b92a1;
+    --ok: #6fd3a0; --ng: #ff6b6b; --accent: #7aa7ff; --done: #4b5262;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  header {
+    display: flex; align-items: center; gap: 16px; padding: 12px 20px;
+    border-bottom: 1px solid var(--line); font-size: 14px; color: var(--sub);
+  }
+  header h1 { font-size: 15px; margin: 0; color: var(--text); font-weight: 600; }
+  header .stat b { color: var(--text); font-variant-numeric: tabular-nums; }
+  header .spacer { flex: 1; }
+  button {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; gap: 22px; }
+  #stage { text-align: center; min-height: 210px; display: flex; flex-direction: column; justify-content: center; gap: 10px; width: 100%; max-width: 900px; }
+  #display { font-size: 44px; font-weight: 600; letter-spacing: .02em; }
+  #kana { font-size: 20px; color: var(--sub); min-height: 1.4em; }
+  #romaji { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 30px; letter-spacing: .06em; }
+  #romaji .typed { color: var(--done); }
+  #romaji .cur { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; }
+  #romaji .rest { color: var(--text); }
+  #romaji .fk { color: #ffb15c; }
+  #focusTag { display: inline-block; font-size: 13px; color: #ffb15c; border: 1px solid #6b4a23; border-radius: 999px; padding: 2px 12px; min-height: 0; }
+  #focusTag:empty { display: none; }
+  #romaji.hide-guide .rest, #romaji.hide-guide .cur { color: transparent; text-decoration: none; }
+  #romaji.flash-ng .cur { color: var(--ng); }
+  #next { font-size: 14px; color: var(--sub); }
+  #hint { font-size: 14px; color: var(--sub); min-height: 1.3em; }
+  #hint b { color: var(--accent); }
+  #overlay {
+    position: fixed; inset: 0; background: rgba(10,12,16,.82); display: flex;
+    align-items: center; justify-content: center; z-index: 10;
+  }
+  #overlay.hidden { display: none; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 28px 32px; max-width: 520px; text-align: center; line-height: 1.8; }
+  .card h2 { margin: 0 0 8px; font-size: 22px; }
+  .card .big { font-size: 18px; color: var(--accent); margin-top: 12px; }
+  .warn { color: #ffcf6b; font-size: 14px; }
+  #imeWarn { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: #3a2f12; color: #ffcf6b; border: 1px solid #6b5521; padding: 8px 16px; border-radius: 8px; font-size: 14px; display: none; z-index: 5; }
+
+  /* keyboard */
+  #keyboard { display: flex; flex-direction: column; gap: 6px; user-select: none; }
+  #keyboard.hidden { display: none; }
+  .row { display: flex; gap: 6px; }
+  .key {
+    width: 46px; height: 46px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center; font-family: "SF Mono", Menlo, monospace;
+    font-size: 15px; color: var(--sub); position: relative; transition: background .08s, color .08s;
+    border-bottom-width: 3px;
+  }
+  .key.home::after { content: ""; position: absolute; bottom: 6px; width: 12px; height: 2px; background: var(--sub); border-radius: 2px; }
+  .key.target { background: var(--accent); color: #0d1424; border-color: var(--accent); }
+  .key.hit { background: var(--ok); color: #0d1424; }
+  .key.miss { background: var(--ng); color: #0d1424; }
+  .f-lp { border-bottom-color: #c58af9; } .f-lr { border-bottom-color: #7aa7ff; } .f-lm { border-bottom-color: #5fd0c8; } .f-li { border-bottom-color: #8ad46f; }
+  .f-ri { border-bottom-color: #e3c75a; } .f-rm { border-bottom-color: #f2994a; } .f-rr { border-bottom-color: #ef6f8a; } .f-rp { border-bottom-color: #b58cff; }
+
+  /* settings/stats panels */
+  .panel { position: fixed; top: 0; right: 0; height: 100%; width: 420px; max-width: 100%; background: var(--panel); border-left: 1px solid var(--line); padding: 22px; overflow-y: auto; z-index: 20; transform: translateX(100%); transition: transform .18s; }
+  .panel.open { transform: none; }
+  .panel h2 { font-size: 17px; margin: 0 0 16px; display: flex; justify-content: space-between; align-items: center; }
+  .panel h3 { font-size: 14px; color: var(--sub); margin: 22px 0 8px; font-weight: 600; }
+  .field { margin: 14px 0; }
+  .field label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+  .field input[type=range] { width: 100%; accent-color: var(--accent); }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 10px 0; cursor: pointer; }
+  .check input { accent-color: var(--accent); width: 16px; height: 16px; }
+  .note { font-size: 12px; color: var(--sub); line-height: 1.6; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 5px 4px; border-bottom: 1px solid var(--line); }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; color: var(--sub); }
+  .pair { font-family: "SF Mono", Menlo, monospace; }
+  .pair .arrow { color: var(--sub); margin: 0 6px; }
+  #heat .key { width: 30px; height: 30px; font-size: 12px; border-bottom-width: 1px; }
+  #heat .row { gap: 4px; } #heat { gap: 4px; display: flex; flex-direction: column; }
+  .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .summary div { background: var(--bg); border-radius: 8px; padding: 10px; font-size: 12px; color: var(--sub); }
+  .summary b { display: block; font-size: 18px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .danger { border-color: #6b2b2b; color: #ff9b9b; }
+  /* iPhone・iPad など幅の狭い画面 */
+  body { padding-top: env(safe-area-inset-top); -webkit-user-select: none; user-select: none; }
+  #overlay { cursor: pointer; }
+  @media (max-width: 760px) {
+    header { flex-wrap: wrap; gap: 8px 14px; padding: 10px 14px; }
+    header h1 { width: 100%; }
+    #display { font-size: 34px; }
+    #romaji { font-size: 24px; }
+    .key { width: 7.4vw; height: 7.4vw; font-size: 12px; border-radius: 6px; }
+    .row { gap: 1.2vw; } #keyboard { gap: 1.2vw; }
+  }
+  @media (max-height: 500px) {
+    header { padding: 6px 14px; flex-wrap: nowrap; } header h1 { width: auto; }
+    main { gap: 8px; padding: 6px 10px; justify-content: flex-start; }
+    #stage { min-height: 0; gap: 4px; }
+    #display { font-size: 28px; } #kana { font-size: 14px; } #romaji { font-size: 20px; }
+    #hint, #next { font-size: 12px; }
+    .key { width: 30px; height: 30px; font-size: 11px; border-radius: 6px; }
+    .row, #keyboard { gap: 4px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>エンドレス・タイピング</h1>
+  <span class="stat">今回 <b id="sCount">0</b> 打</span>
+  <span class="stat">正確さ <b id="sAcc">—</b></span>
+  <span class="stat">速さ <b id="sKpm">—</b> 打/分</span>
+  <span class="spacer"></span>
+  <button id="btnStats">苦手キーと記録</button>
+  <button id="btnSettings">設定</button>
+</header>
+
+<div id="imeWarn">日本語入力がオンになっています。英数入力（かなキーの左の「英数」キー）に切り替えてください。</div>
+
+<main>
+  <div id="stage">
+    <div><span id="focusTag"></span></div>
+    <div id="display"></div>
+    <div id="kana"></div>
+    <div id="romaji"></div>
+    <div id="hint"></div>
+    <div id="next"></div>
+  </div>
+  <div id="keyboard"></div>
+</main>
+
+<div id="overlay">
+  <div class="card">
+    <h2 id="ovTitle">エンドレス・タイピング</h2>
+    <div id="ovBody">
+      時間制限も問題数もありません。好きなだけ打ち続けてください。<br>
+      よくミスするキーや、あまり練習していないキーが、少しずつ多く出ます。<br>
+      <span class="warn">日本語入力はオフ（英数）にしてください。</span>
+    </div>
+    <div class="big">スペースキーで開始</div>
+    <div class="note">（画面をタップしても始められます）</div>
+    <div class="note" style="margin-top:10px">Esc で一時停止</div>
+  </div>
+</div>
+
+<aside class="panel" id="settingsPanel">
+  <h2>設定 <button data-close>閉じる</button></h2>
+  <div class="field">
+    <label>正しく打てたときの音 <span id="vOkLabel"></span></label>
+    <input type="range" id="vOk" min="0" max="100" step="1">
+  </div>
+  <div class="field">
+    <label>ミスしたときの音 <span id="vNgLabel"></span></label>
+    <input type="range" id="vNg" min="0" max="100" step="1">
+  </div>
+  <button id="testSound">音を試す</button>
+  <div class="field" style="margin-top:22px">
+    <label>英単語の出る割合 <span id="enLabel"></span></label>
+    <input type="range" id="enRatio" min="0" max="100" step="5">
+  </div>
+  <h3>表示</h3>
+  <label class="check"><input type="checkbox" id="optKeyboard"> 画面にキーボードを表示する</label>
+  <label class="check"><input type="checkbox" id="optHint"> 次に押すキーと指を表示する</label>
+  <label class="check"><input type="checkbox" id="optGuide"> ローマ字のお手本を表示する</label>
+  <p class="note">慣れてきたら、キーボード表示やお手本を消して、頭の中のローマ字だけで打つ練習もできます。</p>
+  <h3>出題</h3>
+  <label class="check"><input type="checkbox" id="optAdaptive"> 苦手キー・練習の少ないキーを多めに出す</label>
+  <div class="field">
+    <label>苦手キーを狙って出す割合 <span id="focusLabel"></span></label>
+    <input type="range" id="focus" min="0" max="90" step="5">
+  </div>
+  <p class="note">ミスすると、すぐ次の単語がそのキーを含むものに切り替わります。直近のミスほど強く狙い、単語を打ち終えるたびに少しずつ薄れます。これまでの累計でミス率の高いキーも狙います。残りの出題も、苦手キー・練習の少ないキーを含む単語が出やすくなっています。</p>
+</aside>
+
+<aside class="panel" id="statsPanel">
+  <h2>苦手キーと記録 <button data-close>閉じる</button></h2>
+  <div class="summary">
+    <div>これまでに打った数<b id="tTotal">0</b></div>
+    <div>これまでの正確さ<b id="tAcc">—</b></div>
+    <div>出題の偏りの強さ<b id="tStrength">0%</b></div>
+    <div>記録したミス<b id="tMiss">0</b></div>
+  </div>
+  <h3>いま狙って出しているキー</h3>
+  <div id="focusNow" class="pair"></div>
+  <h3>ミスの多いキー（赤いほど苦手）</h3>
+  <div id="heat"></div>
+  <h3>打ち間違いの組み合わせ（打つべきキー → 押したキー）</h3>
+  <table id="pairTable"></table>
+  <h3>ミス率の高いキー</h3>
+  <table id="keyTable"></table>
+  <h3>記録の管理</h3>
+  <button id="btnExport">記録を書き出す（JSON）</button>
+  <button id="btnReset" class="danger">記録をすべて消す</button>
+  <p class="note">記録はこのブラウザの中（localStorage）に保存されます。別のブラウザや別のMacとは共有されません。</p>
+</aside>
+
+<script>
+/* ======================== 単語リスト ======================== */
+// [表示, よみ（ひらがな・カタカナ）]
+const JA = [
+["寿司","すし"],["桜","さくら"],["猫","ねこ"],["犬","いぬ"],["山","やま"],["川","かわ"],["空","そら"],["海","うみ"],["花","はな"],["机","つくえ"],
+["電車","でんしゃ"],["新幹線","しんかんせん"],["自転車","じてんしゃ"],["学校","がっこう"],["友達","ともだち"],["音楽","おんがく"],["映画","えいが"],
+["雑誌","ざっし"],["風","かぜ"],["水","みず"],["象","ぞう"],["全部","ぜんぶ"],["時間","じかん"],["宿題","しゅくだい"],["旅行","りょこう"],["今日","きょう"],
+["ちょっと","ちょっと"],["雪","ゆき"],["雨","あめ"],["雲","くも"],["太陽","たいよう"],["月","つき"],["星","ほし"],["雷","かみなり"],["虹","にじ"],
+["冬","ふゆ"],["夏","なつ"],["春","はる"],["秋","あき"],["キリン","キリン"],["豚","ぶた"],["羊","ひつじ"],["うさぎ","うさぎ"],["亀","かめ"],["蛙","かえる"],
+["とんぼ","とんぼ"],["蝉","せみ"],["蛍","ほたる"],["鯨","くじら"],["おはよう","おはよう"],["こんにちは","こんにちは"],["こんばんは","こんばんは"],
+["ありがとう","ありがとう"],["よろしく","よろしく"],["お疲れさま","おつかれさま"],["いただきます","いただきます"],["ごちそうさま","ごちそうさま"],
+["すみません","すみません"],["大丈夫","だいじょうぶ"],["頑張る","がんばる"],["楽しい","たのしい"],["嬉しい","うれしい"],["美味しい","おいしい"],
+["難しい","むずかしい"],["優しい","やさしい"],["速い","はやい"],["ゆっくり","ゆっくり"],["静か","しずか"],["賑やか","にぎやか"],["元気","げんき"],
+["趣味","しゅみ"],["仕事","しごと"],["会議","かいぎ"],["予定","よてい"],["締め切り","しめきり"],["制作","せいさく"],["編曲","へんきょく"],
+["作曲","さっきょく"],["練習","れんしゅう"],["本番","ほんばん"],["録音","ろくおん"],["配信","はいしん"],["扇風機","せんぷうき"],["牛乳","ぎゅうにゅう"],
+["休憩","きゅうけい"],["駐車場","ちゅうしゃじょう"],["写真","しゃしん"],["銀行","ぎんこう"],["病院","びょういん"],["郵便局","ゆうびんきょく"],
+["図書館","としょかん"],["公園","こうえん"],["水族館","すいぞくかん"],["動物園","どうぶつえん"],["遊園地","ゆうえんち"],["家族","かぞく"],
+["子供","こども"],["お風呂","おふろ"],["寝かしつけ","ねかしつけ"],["昼ご飯","ひるごはん"],["信号","しんごう"],["交差点","こうさてん"],["ずっと","ずっと"],
+["是非","ぜひ"],["絶対","ぜったい"],["材料","ざいりょう"],["雑巾","ぞうきん"],["図鑑","ずかん"],["辞書","じしょ"],["自分","じぶん"],["自由","じゆう"],
+["ぴったり","ぴったり"],["ぺらぺら","ぺらぺら"],["ぽかぽか","ぽかぽか"],["散歩","さんぽ"],["乾杯","かんぱい"],["天ぷら","てんぷら"],["心配","しんぱい"],
+["いっぱい","いっぱい"],["鉛筆","えんぴつ"],["切符","きっぷ"],["発表","はっぴょう"],["電波","でんぱ"],["新幹線の切符","しんかんせんのきっぷ"],
+["じゃがいも","じゃがいも"],["玉ねぎ","たまねぎ"],["ぶどう","ぶどう"],["りんご","りんご"],["みかん","みかん"],["桃","もも"],["苺","いちご"],["西瓜","すいか"],
+["人参","にんじん"],["全然","ぜんぜん"],["準備","じゅんび"],["順番","じゅんばん"],["税金","ぜいきん"],["地図","ちず"],["数字","すうじ"],
+["ピアノ","ピアノ"],["ギター","ギター"],["ドラム","ドラム"],["ベース","ベース"],["コーヒー","コーヒー"],["ケーキ","ケーキ"],["ラーメン","ラーメン"],
+["スーパー","スーパー"],["パソコン","パソコン"],["キーボード","キーボード"],["マウス","マウス"],["ディスプレイ","ディスプレイ"],["プリンター","プリンター"],
+["スピーカー","スピーカー"],["ヘッドホン","ヘッドホン"],["マイク","マイク"],["レコーディング","レコーディング"],["ミキサー","ミキサー"],["メロディー","メロディー"],
+["ハーモニー","ハーモニー"],["リズム","リズム"],["テンポ","テンポ"],["ボーカル","ボーカル"],["ストリングス","ストリングス"],["バイオリン","バイオリン"],
+["チェロ","チェロ"],["ビオラ","ビオラ"],["コントラバス","コントラバス"],["オーケストラ","オーケストラ"],["スタジオ","スタジオ"],["ライブ","ライブ"],
+["ツアー","ツアー"],["チケット","チケット"],["カレー","カレー"],["ハンバーグ","ハンバーグ"],["サラダ","サラダ"],["パン","パン"],["ジュース","ジュース"],
+["ビール","ビール"],["ワイン","ワイン"],["チーズ","チーズ"],["ピザ","ピザ"],["パスタ","パスタ"],["ソーセージ","ソーセージ"],["ヨーグルト","ヨーグルト"],
+["アイスクリーム","アイスクリーム"],["チョコレート","チョコレート"],["クッキー","クッキー"],["ゼリー","ゼリー"],["プリン","プリン"],["ポテト","ポテト"],
+["トマト","トマト"],["レタス","レタス"],["キャベツ","キャベツ"],["ピーマン","ピーマン"],["バナナ","バナナ"],["メロン","メロン"],["レモン","レモン"],
+["ペンギン","ペンギン"],["パンダ","パンダ"],["ライオン","ライオン"],["ゴリラ","ゴリラ"],["パンケーキ","パンケーキ"],["ポップコーン","ポップコーン"],
+["シネコン","シネコン"],["ファイル","ファイル"],["フォルダ","フォルダ"],["ソファー","ソファー"],["フィルム","フィルム"],["ウェブ","ウェブ"],
+["ウィンドウ","ウィンドウ"],["パーティー","パーティー"],["ゼロ","ゼロ"],["ジャズ","ジャズ"],["ピザパーティー","ピザパーティー"],["サーバー","サーバー"],
+["メッセージ","メッセージ"],["カレンダー","カレンダー"],["アップデート","アップデート"],["バックアップ","バックアップ"],["ダウンロード","ダウンロード"],
+["スケジュール","スケジュール"],["ミーティング","ミーティング"],["プロジェクト","プロジェクト"],["エレベーター","エレベーター"],["タクシー","タクシー"],
+["ヘリコプター","ヘリコプター"],["ジェットコースター","ジェットコースター"],["ハーブティー","ハーブティー"],["ロープウェイ","ロープウェイ"],
+];
+const EN = [
+"quick","queen","quiet","question","quality","equal","square","liquid","box","fox","mix","next","text","taxi","extra","example","exercise","oxygen",
+"zoo","zero","zone","size","prize","lazy","crazy","puzzle","pizza","jazz","zebra","frozen","voice","video","visit","value","very","view","seven",
+"river","travel","level","jump","juice","joke","job","just","june","july","project","subject","object","keyboard","music","piano","guitar","studio",
+"record","mixer","master","sample","tempo","rhythm","melody","harmony","chord","string","violin","cello","concert","ticket","coffee","water","apple",
+"banana","orange","lemon","cookie","bread","cheese","pasta","salad","tomato","potato","monkey","rabbit","tiger","panda","whale","dolphin","penguin",
+"giraffe","family","friend","people","office","meeting","schedule","deadline","message","calendar","window","folder","file","memo","note","update",
+"export","import","backup","system","network","server","phone","camera","battery","charger","cable","speaker","headphone","microphone","monitor",
+"display","mouse","laptop","desktop","coding","typing","practice","morning","evening","weekend","holiday","weather","sunny","cloudy","rainy","snow",
+"winter","summer","spring","autumn","happy","gentle","simple","special","perfect","beautiful","wonderful","awesome","thanks","hello","goodbye",
+"welcome","okay","sorry","please","maybe","always","never","often","quickly","slowly","carefully","kitchen","garden","bicycle","train","station",
+"airport","hotel","luggage","passport","flexible","galaxy","e-mail","check-in","well-known","follow-up","up-to-date","x-ray","t-shirt","re-record",
+"bpm","vocal","lyrics","quartet","adjust","enjoy","major","minor","equalizer","compressor","reverb","delay","velocity","quantize","export",
+];
+
+/* ======================== かな → ローマ字 ======================== */
+const T = {
+'あ':['a'],'い':['i','yi'],'う':['u','wu','whu'],'え':['e'],'お':['o'],
+'か':['ka','ca'],'き':['ki'],'く':['ku','cu','qu'],'け':['ke'],'こ':['ko','co'],
+'さ':['sa'],'し':['shi','si','ci'],'す':['su'],'せ':['se','ce'],'そ':['so'],
+'た':['ta'],'ち':['chi','ti'],'つ':['tsu','tu'],'て':['te'],'と':['to'],
+'な':['na'],'に':['ni'],'ぬ':['nu'],'ね':['ne'],'の':['no'],
+'は':['ha'],'ひ':['hi'],'ふ':['fu','hu'],'へ':['he'],'ほ':['ho'],
+'ま':['ma'],'み':['mi'],'む':['mu'],'め':['me'],'も':['mo'],
+'や':['ya'],'ゆ':['yu'],'よ':['yo'],
+'ら':['ra'],'り':['ri'],'る':['ru'],'れ':['re'],'ろ':['ro'],
+'わ':['wa'],'を':['wo'],
+'が':['ga'],'ぎ':['gi'],'ぐ':['gu'],'げ':['ge'],'ご':['go'],
+'ざ':['za'],'じ':['ji','zi'],'ず':['zu'],'ぜ':['ze'],'ぞ':['zo'],
+'だ':['da'],'ぢ':['di'],'づ':['du'],'で':['de'],'ど':['do'],
+'ば':['ba'],'び':['bi'],'ぶ':['bu'],'べ':['be'],'ぼ':['bo'],
+'ぱ':['pa'],'ぴ':['pi'],'ぷ':['pu'],'ぺ':['pe'],'ぽ':['po'],
+'ぁ':['xa','la'],'ぃ':['xi','li'],'ぅ':['xu','lu'],'ぇ':['xe','le'],'ぉ':['xo','lo'],
+'ゃ':['xya','lya'],'ゅ':['xyu','lyu'],'ょ':['xyo','lyo'],'ゎ':['xwa','lwa'],
+'ゔ':['vu'],'ー':['-'],
+};
+const COMBO = {};
+for (const [k, c] of Object.entries({'き':'ky','ぎ':'gy','に':'ny','ひ':'hy','び':'by','ぴ':'py','み':'my','り':'ry'})) {
+  COMBO[k+'ゃ'] = [c+'a']; COMBO[k+'ゅ'] = [c+'u']; COMBO[k+'ょ'] = [c+'o']; COMBO[k+'ぇ'] = [c+'e'];
+}
+Object.assign(COMBO, {
+  'しゃ':['sha','sya'],'しゅ':['shu','syu'],'しょ':['sho','syo'],'しぇ':['she','sye'],
+  'ちゃ':['cha','tya','cya'],'ちゅ':['chu','tyu','cyu'],'ちょ':['cho','tyo','cyo'],'ちぇ':['che','tye','cye'],
+  'じゃ':['ja','zya','jya'],'じゅ':['ju','zyu','jyu'],'じょ':['jo','zyo','jyo'],'じぇ':['je','zye','jye'],
+  'ぢゃ':['dya'],'ぢゅ':['dyu'],'ぢょ':['dyo'],
+  'ふぁ':['fa'],'ふぃ':['fi'],'ふぇ':['fe'],'ふぉ':['fo'],'ふゅ':['fyu'],
+  'てぃ':['thi'],'でぃ':['dhi'],'てゅ':['thu'],'でゅ':['dhu'],'とぅ':['twu'],'どぅ':['dwu'],
+  'うぃ':['wi','whi'],'うぇ':['we','whe'],'うぉ':['who'],'いぇ':['ye'],
+  'ゔぁ':['va'],'ゔぃ':['vi'],'ゔぇ':['ve'],'ゔぉ':['vo'],
+});
+// 拗音は「き＋ゃ」のように分けて打っても良い
+for (const k of Object.keys(COMBO)) {
+  const a = T[k[0]], b = T[k[1]];
+  if (a && b) for (const x of a) for (const y of b) if (!COMBO[k].includes(x+y)) COMBO[k].push(x+y);
+}
+
+function toHira(s) {
+  return [...s].map(ch => {
+    const c = ch.codePointAt(0);
+    return (c >= 0x30A1 && c <= 0x30F6) ? String.fromCodePoint(c - 0x60) : ch;
+  }).join('');
+}
+function withPref(key, opts, allowed) {
+  const p = state.prefs[key];
+  if (p && opts.includes(p) && (!allowed || allowed(p))) return [p, ...opts.filter(o => o !== p)];
+  return opts.slice();
+}
+// よみ → 入力単位の列 [{kana, opts, base}]
+function tokenize(yomi) {
+  const s = toHira(yomi);
+  const raw = [];
+  for (let i = 0; i < s.length;) {
+    const two = s.slice(i, i + 2);
+    if (COMBO[two]) { raw.push({ kana: two, opts: withPref(two, COMBO[two]), base: true }); i += 2; continue; }
+    const ch = s[i];
+    if (ch === 'っ' || ch === 'ん') raw.push({ kana: ch, special: true });
+    else if (T[ch]) raw.push({ kana: ch, opts: withPref(ch, T[ch]), base: true });
+    i++;
+  }
+  // 後ろから「ん」「っ」を決める
+  const out = [];
+  for (let i = raw.length - 1; i >= 0; i--) {
+    const u = raw[i], nx = out[0] || null;
+    if (u.kana === 'ん') {
+      const single = nx && nx.opts.every(o => !/^[aiueoyn]/.test(o));
+      const opts = single ? ['n', 'nn', 'xn'] : ['nn', 'xn'];
+      out.unshift({ kana: 'ん', opts: withPref('ん', opts, p => single || p !== 'n'), base: true });
+    } else if (u.kana === 'っ') {
+      const small = ['xtu', 'ltu', 'xtsu', 'ltsu'];
+      if (nx) {
+        const opts = [];
+        for (const o of nx.opts) if (!/^[aiueon]/.test(o)) opts.push(o[0] + o);
+        for (const sm of small) for (const o of nx.opts) opts.push(sm + o);
+        out[0] = { kana: 'っ' + nx.kana, opts, base: false };
+      } else out.unshift({ kana: 'っ', opts: small, base: true });
+    } else out.unshift(u);
+  }
+  return out;
+}
+function makeWord(entry, lang) {
+  if (lang === 'en') {
+    const units = [...entry].map(ch => ({ kana: ch, opts: [ch], base: false }));
+    return { lang, display: entry, kana: '', units };
+  }
+  return { lang, display: entry[0], kana: entry[1] === entry[0] ? '' : entry[1], units: tokenize(entry[1]) };
+}
+function previewRomaji(w) { return w.units.map(u => u.opts[0]).join(''); }
+
+/* ======================== 状態・保存 ======================== */
+const KEYS = 'abcdefghijklmnopqrstuvwxyz-'.split('');
+const STORE = 'endless-typing-v1';
+const DEFAULT_SETTINGS = { vOk: 35, vNg: 45, enRatio: 30, focus: 60, keyboard: true, hint: true, guide: true, adaptive: true };
+let state = load();
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE) || '{}');
+    return {
+      settings: Object.assign({}, DEFAULT_SETTINGS, d.settings || {}),
+      keyStats: d.keyStats || {},   // { a: {att, miss} }
+      pairs: d.pairs || {},         // { "b>n": count }
+      prefs: d.prefs || {},         // { し: "si" }
+      total: d.total || 0, totalMiss: d.totalMiss || 0,
+    };
+  } catch { return { settings: { ...DEFAULT_SETTINGS }, keyStats: {}, pairs: {}, prefs: {}, total: 0, totalMiss: 0 }; }
+}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} }
+function ks(k) { return state.keyStats[k] || (state.keyStats[k] = { att: 0, miss: 0 }); }
+
+/* ======================== 出題 ======================== */
+function strength() { return state.settings.adaptive ? Math.min(1, 0.4 + state.total / 500) : 0; }
+// 直近のミス（このプレイ中だけ・単語を打ち終えるたびに少しずつ薄れる）
+const recentMiss = {};
+function decayRecent() { for (const k of Object.keys(recentMiss)) { recentMiss[k] *= 0.8; if (recentMiss[k] < 0.15) delete recentMiss[k]; } }
+// 苦手度：直近のミスを重く、これまでの累計ミス率も加える
+function weakness(c) {
+  const st = state.keyStats[c] || { att: 0, miss: 0 };
+  const overall = state.total ? state.totalMiss / state.total : 0;
+  const longTerm = st.att >= 8 ? Math.max(0, st.miss / st.att - overall) * 20 : 0;
+  return (recentMiss[c] || 0) * 2 + longTerm;
+}
+function weakKeys() {
+  return KEYS.map(k => ({ k, w: weakness(k) })).filter(x => x.w >= 0.5).sort((a, b) => b.w - a.w);
+}
+// 狙うキーを決める（上位ほど選ばれやすい）
+function pickFocusKey() {
+  const list = weakKeys().slice(0, 4);
+  if (!list.length) return null;
+  let r = Math.random() * list.reduce((a, x) => a + x.w, 0);
+  for (const x of list) { r -= x.w; if (r <= 0) return x.k; }
+  return list[0].k;
+}
+function pickFocusWord(key, lang) {
+  for (const l of [lang, lang === 'en' ? 'ja' : 'en']) {
+    const pool = l === 'en' ? EN : JA;
+    const hits = [];
+    for (const e of pool) {
+      const id = l === 'en' ? e : e[0];
+      if (recent.includes(id)) continue;
+      const w = makeWord(e, l);
+      const r = previewRomaji(w);
+      const n = [...r].filter(c => c === key).length;
+      if (n) hits.push({ w, id, p: n * n });
+    }
+    if (hits.length) {
+      let r = Math.random() * hits.reduce((a, h) => a + h.p, 0);
+      let ch = hits[hits.length - 1];
+      for (const h of hits) { r -= h.p; if (r <= 0) { ch = h; break; } }
+      recent.push(ch.id); if (recent.length > 12) recent.shift();
+      ch.w.focusKey = key;
+      return ch.w;
+    }
+  }
+  return null;
+}
+function keyWeight(c, s, avgAtt) {
+  const st = state.keyStats[c] || { att: 0, miss: 0 };
+  const missRate = (st.miss + 1) / (st.att + 20);
+  const rarity = Math.max(0, Math.min(1, (avgAtt - st.att) / (avgAtt + 1)));
+  return 1 + s * (missRate * 15 + rarity * 1.5);
+}
+const recent = [];
+function pickWord() {
+  const lang = Math.random() * 100 < state.settings.enRatio ? 'en' : 'ja';
+  const pool = lang === 'en' ? EN : JA;
+  const s = strength();
+  if (state.settings.adaptive && Math.random() * 100 < state.settings.focus) {
+    const fk = pickFocusKey();
+    const fw = fk && pickFocusWord(fk, lang);
+    if (fw) return fw;
+  }
+  const avgAtt = KEYS.reduce((a, k) => a + (state.keyStats[k]?.att || 0), 0) / KEYS.length;
+  const cands = [];
+  for (let i = 0; i < 40; i++) {
+    const e = pool[Math.floor(Math.random() * pool.length)];
+    const id = lang === 'en' ? e : e[0];
+    if (recent.includes(id)) continue;
+    const w = makeWord(e, lang);
+    const r = previewRomaji(w);
+    const ws = [...r].filter(c => KEYS.includes(c)).map(c => keyWeight(c, s, avgAtt));
+    const score = ws.reduce((a, b) => a + b, 0) / ws.length * 0.5 + Math.max(...ws) * 0.5;
+    cands.push({ w, id, p: Math.pow(score, 3) });
+  }
+  if (!cands.length) return makeWord(pool[0], lang);
+  let r = Math.random() * cands.reduce((a, c) => a + c.p, 0);
+  let chosen = cands[cands.length - 1];
+  for (const c of cands) { r -= c.p; if (r <= 0) { chosen = c; break; } }
+  recent.push(chosen.id); if (recent.length > 12) recent.shift();
+  return chosen.w;
+}
+
+/* ======================== 効果音 ======================== */
+let actx = null;
+function ac() { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; }
+function beep(kind) {
+  const vol = (kind === 'ok' ? state.settings.vOk : state.settings.vNg) / 100;
+  if (vol <= 0) return;
+  const c = ac(), t = c.currentTime, g = c.createGain(), o = c.createOscillator();
+  if (kind === 'ok') {
+    o.type = 'sine'; o.frequency.setValueAtTime(1180, t); o.frequency.exponentialRampToValueAtTime(1560, t + 0.03);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35 * vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(g); o.start(t); o.stop(t + 0.08);
+  } else {
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
+    o.type = 'square'; o.frequency.setValueAtTime(190, t); o.frequency.linearRampToValueAtTime(140, t + 0.14);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3 * vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(f); f.connect(g); o.start(t); o.stop(t + 0.17);
+  }
+  g.connect(c.destination);
+}
+
+/* ======================== キーボード表示 ======================== */
+const ROWS = [['1','2','3','4','5','6','7','8','9','0','-'], ['q','w','e','r','t','y','u','i','o','p'], ['a','s','d','f','g','h','j','k','l'], ['z','x','c','v','b','n','m']];
+const OFFS = [0, 26, 38, 60];
+const FINGER = {};
+const FINGER_NAME = { lp: '左手 小指', lr: '左手 薬指', lm: '左手 中指', li: '左手 人差し指', ri: '右手 人差し指', rm: '右手 中指', rr: '右手 薬指', rp: '右手 小指' };
+[['lp','1qaz'],['lr','2wsx'],['lm','3edc'],['li','45rtfgvb'],['ri','67yuhjnm'],['rm','8ik'],['rr','9ol'],['rp','0-p']]
+  .forEach(([f, ks]) => [...ks].forEach(k => FINGER[k] = f));
+function buildKeyboard(el, small) {
+  el.innerHTML = '';
+  ROWS.forEach((row, i) => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.style.marginLeft = (small ? OFFS[i] * 0.66 : OFFS[i]) + 'px';
+    row.forEach(k => {
+      const d = document.createElement('div');
+      d.className = 'key f-' + FINGER[k] + (k === 'f' || k === 'j' ? ' home' : '');
+      d.dataset.k = k; d.textContent = k.toUpperCase();
+      r.appendChild(d);
+    });
+    el.appendChild(r);
+  });
+}
+const kbd = document.getElementById('keyboard');
+buildKeyboard(kbd);
+function keyEl(k) { return kbd.querySelector(`[data-k="${CSS.escape(k)}"]`); }
+function flashKey(k, cls) {
+  const e = keyEl(k); if (!e) return;
+  e.classList.remove('hit', 'miss'); void e.offsetWidth; e.classList.add(cls);
+  clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove(cls), 140);
+}
+
+/* ======================== ゲーム本体 ======================== */
+let word = null, nextWord = null, idx = 0, buf = '', typedUnits = [];
+let running = false, missedThisWord = false;
+const session = { count: 0, miss: 0, times: [] };
+
+function startWord() {
+  decayRecent(); missedThisWord = false;
+  word = nextWord || pickWord();
+  nextWord = pickWord();
+  idx = 0; buf = ''; typedUnits = [];
+  render();
+}
+function currentOpt(u, b) { return u.opts.find(o => o.startsWith(b)) || u.opts[0]; }
+function romajiParts() {
+  const typed = typedUnits.join('') + buf;
+  let rest = '';
+  if (idx < word.units.length) {
+    rest += currentOpt(word.units[idx], buf).slice(buf.length);
+    for (let i = idx + 1; i < word.units.length; i++) rest += word.units[i].opts[0];
+  }
+  return { typed, rest };
+}
+function expectedKey() { const { rest } = romajiParts(); return rest[0] || ''; }
+
+function esc(s) { return s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+function render() {
+  document.getElementById('display').textContent = word.display;
+  document.getElementById('kana').textContent = word.kana;
+  const { typed, rest } = romajiParts();
+  const r = document.getElementById('romaji');
+  const fk = word.focusKey;
+  const mark = t => [...t].map(c => c === fk ? `<span class="fk">${esc(c)}</span>` : esc(c)).join('');
+  r.innerHTML = `<span class="typed">${esc(typed)}</span><span class="cur">${mark(rest.slice(0, 1))}</span><span class="rest">${mark(rest.slice(1))}</span>`;
+  document.getElementById('focusTag').textContent = fk ? `苦手キー強化：${fk === '-' ? 'ー' : fk.toUpperCase()}` : '';
+  r.classList.toggle('hide-guide', !state.settings.guide);
+  const exp = rest[0];
+  kbd.querySelectorAll('.target').forEach(e => e.classList.remove('target'));
+  if (exp && state.settings.keyboard) keyEl(exp)?.classList.add('target');
+  document.getElementById('hint').innerHTML = (exp && state.settings.hint)
+    ? `次のキー <b>${exp === '-' ? 'ー（−）' : exp.toUpperCase()}</b>　${FINGER_NAME[FINGER[exp]] || ''}` : '';
+  document.getElementById('next').textContent = nextWord ? `次：${nextWord.display}` : '';
+}
+function completeUnit(t) {
+  const u = word.units[idx];
+  if (u.base) state.prefs[u.kana] = t;
+  typedUnits.push(t); idx++; buf = '';
+}
+// 入力を試す。受け付けたら true
+function tryKey(k) {
+  const u = word.units[idx];
+  const nb = buf + k;
+  if (u.opts.some(o => o.startsWith(nb))) {
+    buf = nb;
+    const full = u.opts.includes(buf);
+    const longer = u.opts.some(o => o.length > buf.length && o.startsWith(buf));
+    if (full && (!longer || idx === word.units.length - 1)) completeUnit(buf);
+    return true;
+  }
+  if (u.opts.includes(buf) && idx < word.units.length - 1) {
+    // 「ん」を n 1回で確定して次へ、など
+    const saveBuf = buf, saveIdx = idx, saveTyped = typedUnits.slice();
+    completeUnit(buf);
+    if (tryKey(k)) return true;
+    buf = saveBuf; idx = saveIdx; typedUnits = saveTyped;
+  }
+  return false;
+}
+function onType(k) {
+  const exp = expectedKey();
+  if (!exp) return;
+  if (tryKey(k)) {
+    ks(k).att++; state.total++; session.count++;
+    session.times.push(performance.now());
+    beep('ok'); flashKey(k, 'hit');
+    if (idx >= word.units.length) { save(); startWord(); return; }
+  } else {
+    ks(exp).att++; ks(exp).miss++; state.total++; state.totalMiss++;
+    session.count++; session.miss++;
+    const key = exp + '>' + k; state.pairs[key] = (state.pairs[key] || 0) + 1;
+    recentMiss[exp] = (recentMiss[exp] || 0) + 1;
+    // その単語で初めてのミスなら、次の単語をミスしたキー狙いに差し替える
+    if (!missedThisWord && state.settings.adaptive && state.settings.focus > 0) {
+      missedThisWord = true;
+      const fw = pickFocusWord(exp, Math.random() * 100 < state.settings.enRatio ? 'en' : 'ja');
+      if (fw) nextWord = fw;
+    }
+    beep('ng'); flashKey(k, 'miss');
+    const r = document.getElementById('romaji'); r.classList.add('flash-ng');
+    clearTimeout(r._t); r._t = setTimeout(() => r.classList.remove('flash-ng'), 180);
+  }
+  render(); updateHeader();
+}
+function updateHeader() {
+  document.getElementById('sCount').textContent = session.count;
+  document.getElementById('sAcc').textContent = session.count ? Math.round((1 - session.miss / session.count) * 1000) / 10 + '%' : '—';
+  const now = performance.now();
+  session.times = session.times.filter(t => now - t < 20000);
+  document.getElementById('sKpm').textContent = session.times.length >= 5 ? Math.round(session.times.length * 3) : '—';
+}
+setInterval(() => running && updateHeader(), 1000);
+
+/* ======================== 開始・一時停止 ======================== */
+const overlay = document.getElementById('overlay');
+overlay.addEventListener('click', () => { if (!running) start(); });
+function start() {
+  ac(); running = true; overlay.classList.add('hidden');
+  if (!word) startWord(); else render();
+}
+function pause() {
+  running = false; save();
+  document.getElementById('ovTitle').textContent = '一時停止中';
+  document.getElementById('ovBody').innerHTML = `今回 ${session.count} 打・正確さ ${session.count ? Math.round((1 - session.miss / session.count) * 1000) / 10 : '—'}%`;
+  overlay.classList.remove('hidden');
+}
+const imeWarn = document.getElementById('imeWarn');
+document.addEventListener('keydown', e => {
+  if (document.querySelector('.panel.open')) { if (e.key === 'Escape') closePanels(); return; }
+  if (e.isComposing || e.key === 'Process' || e.keyCode === 229) {
+    imeWarn.style.display = 'block'; clearTimeout(imeWarn._t);
+    imeWarn._t = setTimeout(() => imeWarn.style.display = 'none', 3500);
+    e.preventDefault(); return;
+  }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!running) { if (e.key === ' ') { e.preventDefault(); start(); } return; }
+  if (e.key === 'Escape') { pause(); return; }
+  if (e.key === ' ' || e.key === 'Tab') { e.preventDefault(); return; }
+  if (e.key.length !== 1) return;
+  const k = e.key.toLowerCase();
+  // JIS配列で長音キーが別の文字になる環境に配慮
+  const norm = (k === 'ー' || k === '－') ? '-' : k;
+  if (!/^[a-z0-9\-,.;:'\/\[\]^@¥=]$/.test(norm)) return;
+  e.preventDefault();
+  imeWarn.style.display = 'none';
+  onType(norm);
+});
+window.addEventListener('beforeunload', save);
+window.addEventListener('pagehide', save);
+// ネット上に置いたときだけ、オフライン用の仕組みを登録する（Macでファイルを直接開くときは何もしない）
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && running) pause(); });
+
+/* ======================== 設定パネル ======================== */
+const panels = { settings: document.getElementById('settingsPanel'), stats: document.getElementById('statsPanel') };
+function closePanels() { Object.values(panels).forEach(p => p.classList.remove('open')); }
+function openPanel(name) {
+  if (running) pause();
+  closePanels(); panels[name].classList.add('open');
+  if (name === 'stats') renderStats();
+  document.activeElement?.blur();
+}
+document.getElementById('btnSettings').onclick = () => openPanel('settings');
+document.getElementById('btnStats').onclick = () => openPanel('stats');
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { closePanels(); b.blur(); });
+
+const S = state.settings;
+function bindRange(id, key, labelId, fmt) {
+  const el = document.getElementById(id), lb = document.getElementById(labelId);
+  el.value = S[key]; lb.textContent = fmt(S[key]);
+  el.oninput = () => { S[key] = +el.value; lb.textContent = fmt(S[key]); save(); };
+}
+bindRange('vOk', 'vOk', 'vOkLabel', v => v === 0 ? '消音' : v);
+bindRange('vNg', 'vNg', 'vNgLabel', v => v === 0 ? '消音' : v);
+bindRange('enRatio', 'enRatio', 'enLabel', v => v + '%');
+bindRange('focus', 'focus', 'focusLabel', v => v + '%');
+document.getElementById('vOk').addEventListener('change', () => beep('ok'));
+document.getElementById('vNg').addEventListener('change', () => beep('ng'));
+document.getElementById('testSound').onclick = () => { beep('ok'); setTimeout(() => beep('ok'), 120); setTimeout(() => beep('ng'), 360); };
+function bindCheck(id, key, after) {
+  const el = document.getElementById(id); el.checked = S[key];
+  el.onchange = () => { S[key] = el.checked; save(); after && after(); };
+}
+function applyView() { kbd.classList.toggle('hidden', !S.keyboard); if (word) render(); }
+bindCheck('optKeyboard', 'keyboard', applyView);
+bindCheck('optHint', 'hint', applyView);
+bindCheck('optGuide', 'guide', applyView);
+bindCheck('optAdaptive', 'adaptive');
+applyView();
+
+/* ======================== 記録パネル ======================== */
+function label(k) { return k === '-' ? 'ー' : k.toUpperCase(); }
+function renderStats() {
+  document.getElementById('tTotal').textContent = state.total.toLocaleString();
+  document.getElementById('tAcc').textContent = state.total ? Math.round((1 - state.totalMiss / state.total) * 1000) / 10 + '%' : '—';
+  document.getElementById('tStrength').textContent = Math.round(strength() * 100) + '%';
+  document.getElementById('tMiss').textContent = state.totalMiss.toLocaleString();
+
+  const wk = weakKeys().slice(0, 4);
+  document.getElementById('focusNow').innerHTML = wk.length ? wk.map(x => label(x.k)).join('　') : '<span class="note">まだありません（ミスすると表示されます）</span>';
+  const heat = document.getElementById('heat'); buildKeyboard(heat, true);
+  heat.querySelectorAll('.key').forEach(e => {
+    const st = state.keyStats[e.dataset.k];
+    if (!st || !st.att) { if (KEYS.includes(e.dataset.k)) e.title = 'まだ打っていません'; else e.style.opacity = .3; return; }
+    const rate = st.miss / st.att;
+    const a = Math.min(1, rate * 5);
+    e.style.background = `rgba(255,107,107,${0.12 + a * 0.75})`;
+    e.style.color = a > 0.5 ? '#1a0d0d' : 'var(--text)';
+    e.title = `${label(e.dataset.k)}：${st.att}回中 ${st.miss}回ミス（${Math.round(rate * 1000) / 10}%）`;
+  });
+
+  const pairs = Object.entries(state.pairs).sort((a, b) => b[1] - a[1]).slice(0, 20);
+  document.getElementById('pairTable').innerHTML = pairs.length
+    ? pairs.map(([p, n]) => { const [a, b] = p.split('>'); return `<tr><td class="pair">${label(a)}<span class="arrow">→</span>${esc(label(b))}</td><td class="n">${n}回</td></tr>`; }).join('')
+    : '<tr><td class="note">まだ記録がありません</td></tr>';
+
+  const keys = KEYS.map(k => ({ k, ...(state.keyStats[k] || { att: 0, miss: 0 }) })).filter(x => x.att >= 5)
+    .sort((a, b) => b.miss / b.att - a.miss / a.att).slice(0, 10);
+  document.getElementById('keyTable').innerHTML = keys.length
+    ? keys.map(x => `<tr><td class="pair">${label(x.k)}</td><td class="n">${x.att}回中 ${x.miss}回ミス</td><td class="n">${Math.round(x.miss / x.att * 1000) / 10}%</td></tr>`).join('')
+    : '<tr><td class="note">各キーを5回以上打つと表示されます</td></tr>';
+}
+document.getElementById('btnExport').onclick = () => {
+  const blob = new Blob([JSON.stringify({ keyStats: state.keyStats, pairs: state.pairs, total: state.total, totalMiss: state.totalMiss }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `typing-record-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+};
+document.getElementById('btnReset').onclick = () => {
+  if (!confirm('打ち間違いの記録と、苦手キーの集計をすべて消します。元に戻せません。よろしいですか？')) return;
+  state.keyStats = {}; state.pairs = {}; state.total = 0; state.totalMiss = 0; state.prefs = {};
+  save(); renderStats();
+};
+</script>
+</body>
+</html>
