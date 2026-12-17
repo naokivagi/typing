@@ -122,6 +122,94 @@
     .key { width: 30px; height: 30px; font-size: 11px; border-radius: 6px; }
     .row, #keyboard { gap: 4px; }
   }
+  #coach { --phase:var(--ok); width:min(100%,520px); font-size:14px; font-variant-numeric:tabular-nums }
+  #coach.fast { --phase:#ffc170 }
+  .coachRow { display:flex; align-items:center; justify-content:space-between; gap:6px }
+  #phase { color:var(--phase); letter-spacing:.04em }
+  #clock { color:var(--phase); margin-left:auto }
+  #track { background:var(--line); height:3px; border-radius:3px; margin:8px 0 10px; overflow:hidden }
+  #left { background:var(--phase); height:100%; transform-origin:left }
+  #band {
+    align-self:center; width:min(100%, 400px); display:flex; align-items:center;
+    margin:6px 0 2px; padding:7px 0; background:var(--panel); border-radius:10px;
+    border-left:5px solid var(--tone); color:var(--tone); font-variant-numeric:tabular-nums;
+  }
+  #accuracy { width:25%; border-right:1px solid #424855; line-height:1.3 }
+  #sample { display:block; color:#bcc3d0; font-size:12px }
+  #rate { font-size:18px }
+  #advice { flex:1; font-size:clamp(20px,6.2vw,28px); font-weight:800; line-height:1.4; white-space:nowrap }
+  #band.challenge #advice { color:var(--accent) }
+  #plan { color:var(--ok); margin:10px 0 4px; font-size:14px }
+  #overlay { overflow:auto; padding:10px }
+  .card { margin:auto }
+  #timing { border:0; padding:0; margin:0; min-width:0 }
+  #timing:disabled { opacity:.5 }
+  @media(max-width:520px) {
+    main { padding:12px; gap:12px }
+    #coach,#sample { font-size:12px }
+    #band { padding:6px 0 }
+    .card { padding:16px; font-size:14px }
+    #heat .key { width:min(30px,7vw) }
+  }
+  @media(max-height:500px) {
+    header h1, #track, #next { display:none }
+    #coach { display:flex; width:100%; justify-content:center; gap:14px; font-size:12px }
+    #band { padding:2px 0; margin:4px 0 0; width:min(100%,360px) }
+    #accuracy { width:38%; display:flex; align-items:center; justify-content:center; gap:6px }
+    #advice { font-size:20px }
+    #rate { font-size:15px }
+    #keyboard .key { height:20px }
+    #keyboard, #keyboard .row { gap:3px }
+    #focusTag { font-size:11px; padding:0 8px }
+    #stage { gap:3px }
+    main { gap:5px }
+  }
+  #line { position:relative; align-self:center; font:30px "SF Mono",Menlo,Consolas,monospace; white-space:nowrap }
+  #romaji { font:inherit; letter-spacing:.06em }
+  #romaji.hide-guide .fk { color:transparent }
+  #ghost { position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:2px; pointer-events:none;
+    background:#c5a4ff; box-shadow:0 0 7px #b585ff90; transform:translateX(-2px) }
+  #ghost::before { content:""; position:absolute; left:-3px; top:-4px; border:5px solid transparent; border-top:6px solid #c5a4ff }
+  #rhythm { display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:24px; font-size:14px }
+  #target { color:#d2bcff; font-variant-numeric:tabular-nums }
+  #flow { color:var(--ok); font-weight:700 }
+  #flow.plain { color:#abb4c5; font-weight:400 }
+  #adjust { border-color:#8d6acc; color:#e4d6ff; padding:3px 8px; font-size:12px }
+  #rhythm[hidden] { display:none }
+  @media(max-width:760px) { #line { --size:24px } #rhythm { font-size:12px; flex-wrap:wrap } }
+  @media(max-height:500px) {
+    #line { --size:20px }
+    #rhythm { font-size:11px }
+    #coach { flex-wrap:wrap; gap:2px 12px }
+    #stage { flex-shrink:0 }
+  }
+  #growthPanel { width:540px; font-variant-numeric:tabular-nums; padding-bottom:50px }
+  #growthPanel h3 { color:var(--text); margin:16px 0 6px }
+  #growthPanel .note { color:#b1b9c9 }
+  .filters { display:flex; gap:6px; margin:10px 0; flex-wrap:wrap }
+  .filters button { padding:6px 9px; background:var(--bg); flex:1; white-space:nowrap }
+  .filters [aria-pressed=true] { background:#293951; color:#aacaff; border-color:var(--accent) }
+  #growthPanel .summary { grid-template-columns:repeat(3,1fr); margin:12px 0 }
+  #growthPanel .summary div { padding:9px; color:#b1b9c9 }
+  #growthPanel .summary b { margin-top:3px }
+  #growthPanel svg { display:block; width:100%; background:var(--bg); border-radius:9px }
+  #growthPanel th { font-weight:500; font-size:12px; color:#b1b9c9 }
+  #growthPanel th,#growthPanel td { text-align:right; padding:6px 2px }
+  #growthPanel th:first-child,#growthPanel td:first-child { text-align:left }
+  #growthPanel details { margin-top:16px; font-size:14px }
+  #growthPanel summary { cursor:pointer; color:#a7c6ff }
+  #comparison { line-height:1.7; font-size:14px; border-left:3px solid #ffc170; padding-left:10px; white-space:pre-line }
+  #growthPanel [hidden] { display:none }
+  #growthEmpty { padding:18px; border:1px dashed #50586a; border-radius:8px; font-size:14px; line-height:1.8 }
+  @media(max-width:920px) { header h1 { display:none } }
+  @media(max-width:680px) {
+    header { flex-wrap:wrap; gap:5px 10px; padding:6px 10px; font-size:12px }
+    header button { font-size:12px; padding:5px 8px }
+    #growthPanel { padding:14px 12px 42px }
+    #growthPanel .summary b { font-size:16px }
+    #growthPanel table { font-size:12px }
+  }
+  @media(max-width:510px) { header .spacer { display:none } header button { flex:1 } header .stat { flex:1 0 auto } }
 </style>
 </head>
 <body>
@@ -131,6 +219,7 @@
   <span class="stat">正確さ <b id="sAcc">—</b></span>
   <span class="stat">速さ <b id="sKpm">—</b> 打/分</span>
   <span class="spacer"></span>
+  <button id="btnGrowth">成長の記録</button>
   <button id="btnStats">苦手キーと記録</button>
   <button id="btnSettings">設定</button>
 </header>
@@ -138,11 +227,22 @@
 <div id="imeWarn">日本語入力がオンになっています。英数入力（かなキーの左の「英数」キー）に切り替えてください。</div>
 
 <main>
+  <section id="coach" aria-label="練習ペース">
+    <div class="coachRow"><b id="phase" aria-live="polite"></b><span id="clock"></span></div>
+    <div id="track"><div id="left"></div></div>
+    <div id="rhythm">
+      <span id="target"></span><button id="adjust" hidden></button><span id="flow" class="plain"></span>
+    </div>
+  </section>
   <div id="stage">
     <div><span id="focusTag"></span></div>
     <div id="display"></div>
     <div id="kana"></div>
-    <div id="romaji"></div>
+    <div id="line"><div id="romaji"></div><span id="ghost" aria-hidden="true" hidden></span></div>
+    <div id="band">
+      <div id="accuracy"><span id="sample"></span><b id="rate"></b></div>
+      <strong id="advice" aria-live="polite"></strong>
+    </div>
     <div id="hint"></div>
     <div id="next"></div>
   </div>
@@ -157,6 +257,8 @@
       よくミスするキーや、あまり練習していないキーが、少しずつ多く出ます。<br>
       <span class="warn">日本語入力はオフ（英数）にしてください。</span>
     </div>
+    <div id="plan"></div>
+    <button id="setup">練習設定</button> <button id="openGrowth">成長の記録</button>
     <div class="big">スペースキーで開始</div>
     <div class="note">（画面をタップしても始められます）</div>
     <div class="note" style="margin-top:10px">Esc で一時停止</div>
@@ -165,6 +267,25 @@
 
 <aside class="panel" id="settingsPanel">
   <h2>設定 <button data-close>閉じる</button></h2>
+  <h3>インターバル練習</h3>
+  <label class="check"><input type="checkbox" id="interval"> 精度重視と速度挑戦を繰り返す</label>
+  <fieldset id="timing">
+    <div class="field"><label for="steady">精度重視 <span id="steadyLabel"></span></label>
+      <input type="range" id="steady" min="1" max="10"></div>
+    <div class="field"><label for="sprint">速度挑戦 <span id="sprintLabel"></span></label>
+      <input type="range" id="sprint" min="30" max="60" step="5"></div>
+  </fieldset>
+  <p class="note">オフにすると時間制限なしで練習できます。時間やオン・オフを変えると精度重視から再開します。速度挑戦のミスは苦手キーの判定に含めません。</p>
+  <p class="note">正確さはモード別に直近100打まで集計します。精度重視では、青（98%超）は「より速く！」、緑（95〜98%）は「その調子！」、オレンジ（95%未満）は「もっとゆっくり！」と表示します。</p>
+  <h3>ペースメーカーと滑らかさ</h3>
+  <label class="check"><input type="checkbox" id="pacer"> 紫のカーソルで目標の速さを表示</label>
+  <p class="note">最初の正しい1打で動き出します。通常は直近100回の単語内の平均打鍵間隔から算出し、10回分たまるまでは120打/分です。速度挑戦は15%増しです。</p>
+  <div class="field"><label for="bias">平均に対する目標の調整 <span id="biasLabel"></span></label>
+    <input type="range" id="bias" min="-40" max="50" step="1"></div>
+  <p class="note">通常練習の100打ごとに判定します。98%超が2回続いたら5%アップ、95%未満なら5%ダウンを提案します。画面のボタンを押すと反映されます。</p>
+  <label class="check"><input type="checkbox" id="showFlow"> 単語の滑らかさを判定して表示する</label>
+  <p class="note" id="flowHelp" hidden>打つ前に止まりやすいキーも苦手判定に加えます。ミスがなく、途中で普段の打鍵間隔の2.2倍（最低0.35秒）を超えて止まらなければ「✓ なめらか」です。速度挑戦の記録は別に集計します。</p>
+  <h3>効果音</h3>
   <div class="field">
     <label>正しく打てたときの音 <span id="vOkLabel"></span></label>
     <input type="range" id="vOk" min="0" max="100" step="1">
@@ -192,14 +313,51 @@
   <p class="note">ミスすると、すぐ次の単語がそのキーを含むものに切り替わります。直近のミスほど強く狙い、単語を打ち終えるたびに少しずつ薄れます。これまでの累計でミス率の高いキーも狙います。残りの出題も、苦手キー・練習の少ないキーを含む単語が出やすくなっています。</p>
 </aside>
 
+<aside class="panel" id="growthPanel" aria-label="成長の記録">
+  <h2>成長の記録 <button data-close>閉じる</button></h2>
+  <div id="modes" class="filters" role="group" aria-label="練習モード">
+    <button data-value="steady">精度重視</button><button data-value="fast">速度挑戦</button><button data-value="free">エンドレス</button>
+  </div>
+  <div id="ranges" class="filters" role="group" aria-label="表示期間">
+    <button data-value="7">7日</button><button data-value="30">30日</button><button data-value="90">90日</button><button data-value="0">全期間</button>
+  </div>
+  <div id="growthEmpty"></div>
+  <div id="growthData">
+    <div class="summary">
+      <div>練習日数<b id="daysPlayed"></b></div><div>速さ（打/分）<b id="avgRate"></b></div><div>正確さ<b id="avgAcc"></b></div>
+    </div>
+    <h3 style="color:#9dbfff">速さ（打/分）<span style="float:right" id="rateChartLatest"></span></h3><div id="rateChart"></div>
+    <h3 style="color:var(--ok)">正確さ（%）<span style="float:right" id="accChartLatest"></span></h3><div id="accChart"></div>
+    <p class="note" id="legend">緑の帯は目標の95〜98%。オレンジの印は速度挑戦をした日です。</p>
+    <section id="compareBox">
+      <h3>速度挑戦の前後での変化</h3>
+      <div id="comparison"></div>
+      <p class="note">同じ日に速度挑戦を挟んで打った精度重視の前後各20打を比較します。複数回ある場合は期間内の合計から算出します。</p>
+    </section>
+    <details id="dailyDetails"><summary>日別の記録を見る</summary>
+      <table><thead><tr><th>日付</th><th>打数</th><th>打/分</th><th>正確さ</th><th>挑戦回数</th></tr></thead><tbody id="dailyRows"></tbody></table>
+    </details>
+  </div>
+  <p class="note">速さは打鍵間隔から求めた1分あたりの正解打数です。ミスに費やした時間も含め、一時停止・モード変更をまたぐ間隔や5秒以上の中断は除きます。計測できる間隔が5回未満のときは「—」と表示します。</p>
+  <p class="note">このブラウザで、機能追加後の練習から記録します。日付は端末の現地時間です。</p>
+</aside>
+
 <aside class="panel" id="statsPanel">
   <h2>苦手キーと記録 <button data-close>閉じる</button></h2>
+  <h3>精度重視・エンドレス（従来の記録を含む）</h3>
   <div class="summary">
     <div>これまでに打った数<b id="tTotal">0</b></div>
     <div>これまでの正確さ<b id="tAcc">—</b></div>
     <div>出題の偏りの強さ<b id="tStrength">0%</b></div>
     <div>記録したミス<b id="tMiss">0</b></div>
   </div>
+  <section id="flowStats" hidden>
+  <h3>滑らかに打てた単語</h3>
+  <div class="summary"><div>精度重視・エンドレス<b id="normalFlow"></b></div><div>速度挑戦<b id="fastFlow"></b></div></div>
+  <h3>打つ前に止まりやすいキー</h3>
+  <table id="hesitations"></table>
+  <p class="note">通常練習でミスの直後を除き、各キーの直近20回を集計。5回以上測って2回以上止まり、割合が20%以上のキーを苦手キーに加えます。単語の先頭や、一時停止・モード切り替えを挟んだ単語、5秒以上の中断は判定外です。</p>
+  </section>
   <h3>いま狙って出しているキー</h3>
   <div id="focusNow" class="pair"></div>
   <h3>ミスの多いキー（赤いほど苦手）</h3>
@@ -208,6 +366,13 @@
   <table id="pairTable"></table>
   <h3>ミス率の高いキー</h3>
   <table id="keyTable"></table>
+  <h3>速度挑戦</h3>
+  <div class="summary">
+    <div>打った数<b id="fastTotal"></b></div><div>正確さ<b id="fastAcc"></b></div>
+    <div>記録したミス<b id="fastMiss"></b></div>
+  </div>
+  <h3>速度挑戦の打ち間違い（打つべきキー → 押したキー）</h3>
+  <table id="fastPairs"></table>
   <h3>記録の管理</h3>
   <button id="btnExport">記録を書き出す（JSON）</button>
   <button id="btnReset" class="danger">記録をすべて消す</button>
@@ -364,13 +529,22 @@ function previewRomaji(w) { return w.units.map(u => u.opts[0]).join(''); }
 /* ======================== 状態・保存 ======================== */
 const KEYS = 'abcdefghijklmnopqrstuvwxyz-'.split('');
 const STORE = 'endless-typing-v1';
-const DEFAULT_SETTINGS = { vOk: 35, vNg: 45, enRatio: 30, focus: 60, keyboard: true, hint: true, guide: true, adaptive: true };
+const DEFAULT_SETTINGS = { pacer:true, flowEnabled:false, bias:0, interval: true, steady: 3, sprint: 30, vOk: 35, vNg: 45, enRatio: 30, focus: 60, keyboard: true, hint: true, guide: true, adaptive: true };
+function emptySpeed() { return { total:0, totalMiss:0, pairs:{}, keyStats:{} }; }
 let state = load();
+// 旧版の表示設定は判定の有効化に引き継がない。
+delete state.settings.showFlow;
+state.speed ??= emptySpeed();
+state.daily ??= {};
+function emptyFlow() { return { gaps:[], keys:{}, words:0, smooth:0 }; }
+state.flow ??= emptyFlow();
+state.speed.flow ??= emptyFlow();
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem(STORE) || '{}');
     return {
       settings: Object.assign({}, DEFAULT_SETTINGS, d.settings || {}),
+      speed: d.speed, flow:d.flow, daily:d.daily,
       keyStats: d.keyStats || {},   // { a: {att, miss} }
       pairs: d.pairs || {},         // { "b>n": count }
       prefs: d.prefs || {},         // { し: "si" }
@@ -379,7 +553,7 @@ function load() {
   } catch { return { settings: { ...DEFAULT_SETTINGS }, keyStats: {}, pairs: {}, prefs: {}, total: 0, totalMiss: 0 }; }
 }
 function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} }
-function ks(k) { return state.keyStats[k] || (state.keyStats[k] = { att: 0, miss: 0 }); }
+function ks(stats,k) { return stats.keyStats[k] || (stats.keyStats[k] = { att: 0, miss: 0 }); }
 
 /* ======================== 出題 ======================== */
 function strength() { return state.settings.adaptive ? Math.min(1, 0.4 + state.total / 500) : 0; }
@@ -391,7 +565,7 @@ function weakness(c) {
   const st = state.keyStats[c] || { att: 0, miss: 0 };
   const overall = state.total ? state.totalMiss / state.total : 0;
   const longTerm = st.att >= 8 ? Math.max(0, st.miss / st.att - overall) * 20 : 0;
-  return (recentMiss[c] || 0) * 2 + longTerm;
+  return (recentMiss[c] || 0) * 2 + longTerm + hesitationWeight(c);
 }
 function weakKeys() {
   return KEYS.map(k => ({ k, w: weakness(k) })).filter(x => x.w >= 0.5).sort((a, b) => b.w - a.w);
@@ -519,7 +693,9 @@ let running = false, missedThisWord = false;
 const session = { count: 0, miss: 0, times: [] };
 
 function startWord() {
-  decayRecent(); missedThisWord = false;
+  if (!fast) decayRecent();
+  missedThisWord = false;
+  beginRhythm();
   word = nextWord || pickWord();
   nextWord = pickWord();
   idx = 0; buf = ''; typedUnits = [];
@@ -548,6 +724,9 @@ function render() {
   r.innerHTML = `<span class="typed">${esc(typed)}</span><span class="cur">${mark(rest.slice(0, 1))}</span><span class="rest">${mark(rest.slice(1))}</span>`;
   document.getElementById('focusTag').textContent = fk ? `苦手キー強化：${fk === '-' ? 'ー' : fk.toUpperCase()}` : '';
   r.classList.toggle('hide-guide', !state.settings.guide);
+  const length = typed.length + rest.length;
+  ui('line').style.fontSize = 'min(' + ((94 / Math.max(1,length)) / 0.67) + 'vw, var(--size, 30px))';
+  if (length !== ghostLength) { ghostLength = length; animateGhost(); }
   const exp = rest[0];
   kbd.querySelectorAll('.target').forEach(e => e.classList.remove('target'));
   if (exp && state.settings.keyboard) keyEl(exp)?.classList.add('target');
@@ -580,21 +759,332 @@ function tryKey(k) {
   }
   return false;
 }
+// 練習中だけ時間を進める。区間をまたいでも打ちかけの単語はそのまま。
+const ui = id => document.getElementById(id);
+const windows = [[], []];
+let fast = false, elapsed = 0, lastTick = 0;
+// 単語内の正しい打鍵どうしを測る。通常と速度挑戦の履歴は共有しない。
+let attempt = {}, ghostMotion = null, ghostLength = 0, targetKpm = 120;
+let block = 0, errors = 0, streak = 0, suggestion = 0;
+function averageGap(f) {
+  return f.gaps.length < 10 ? 500 : f.gaps.reduce((a,b)=>a+b,0) / f.gaps.length;
+}
+function hesitationWeight(k) {
+  if (!S.flowEnabled) return 0;
+  const samples = state.flow.keys[k] || [];
+  const count = samples.filter(Boolean).length;
+  return samples.length >= 5 && count >= 2 && count / samples.length >= .2 ? 3 * count / samples.length : 0;
+}
+function resetGoal() { block = errors = streak = suggestion = 0; }
+function checkGoal(ok) {
+  if (!ok) errors++;
+  if (++block < 100) return;
+  streak = errors < 2 ? streak + 1 : 0;
+  suggestion = errors > 5 ? -5 : streak >= 2 ? 5 : 0;
+  block = errors = 0;
+  showGoal();
+}
+function proposedBias() {
+  return Math.round((100 + S.bias) * (1 + suggestion / 100)) - 100;
+}
+function showGoal() {
+  const b = ui('adjust');
+  b.hidden = !S.pacer || fast || !suggestion || proposedBias() > 50 || proposedBias() < -40;
+  b.textContent = suggestion > 0 ? '目標を5%上げる' : '目標を5%下げる';
+}
+ui('adjust').onclick = e => {
+  if (!suggestion || e.currentTarget.hidden) return;
+  ui('bias').value = proposedBias();
+  ui('bias').dispatchEvent(new Event('input'));
+  e.currentTarget.blur();
+};
+function animateGhost() {
+  const g = ui('ghost');
+  ghostMotion?.cancel(); ghostMotion = null;
+  g.hidden = !S.pacer || !S.guide || !ghostLength;
+  if (g.hidden || !attempt.moving) return;
+  // 1打目を基点に残りの文字幅を等速で進む。別のローマ字表記でも経過時間を保つ。
+  ghostMotion = g.animate([{left:(100 / ghostLength)+'%'},{left:'100%'}],
+    { duration:Math.max(1,(ghostLength-1)*60000/targetKpm), fill:'forwards' });
+  ghostMotion.currentTime = Math.max(0,performance.now() - attempt.origin);
+  if (!running) ghostMotion.pause();
+}
+function refreshPace() {
+  targetKpm = Math.round(60000 / averageGap(state.flow) * (1 + S.bias / 100) * (fast ? 1.15 : 1));
+  ui('rhythm').hidden = !S.pacer && !S.flowEnabled;
+  ui('target').hidden = !S.pacer;
+  ui('target').textContent = '目標 ' + targetKpm + ' 打/分';
+  ui('flow').hidden = !S.flowEnabled;
+  ui('flowStats').hidden = ui('flowHelp').hidden = !S.flowEnabled;
+  showGoal(); animateGhost();
+}
+function beginRhythm() {
+  const f = fast ? state.speed.flow : state.flow;
+  const baseline = f.gaps.length >= 10 ? averageGap(f) : averageGap(state.flow) / (fast ? 1.15 : 1);
+  attempt = { intervals:[], limit:Math.max(350,baseline*2.2), last:null };
+  ghostLength = 0;
+  refreshPace();
+}
+function breakRhythm() {
+  const interrupted = attempt.started;
+  beginRhythm();
+  attempt.skip = interrupted;
+  if (word) {
+    if (romajiParts().typed.length) {
+      attempt.moving = true;
+      attempt.origin = performance.now() - (romajiParts().typed.length - 1) * 60000 / targetKpm;
+      attempt.pausedAt = performance.now();
+    }
+    render();
+  }
+}
+function measureKey(k,ok,now) {
+  attempt.started = true;
+  if (!ok) { attempt.miss = true; attempt.last = null; return; }
+  if (!attempt.moving) {
+    attempt.moving = true; attempt.origin = now; animateGhost();
+  }
+  if (attempt.last !== null) {
+    const gap = now - attempt.last;
+    if (gap >= 5000) attempt.skip = true;
+    else if (gap >= 20) attempt.intervals.push(S.flowEnabled ? {k,gap,slow:gap > attempt.limit} : {gap});
+  }
+  attempt.last = now;
+}
+function finishRhythm(f) {
+  const intervals = attempt.intervals;
+  const badge = ui('flow');
+  badge.className = 'plain';
+  if (attempt.skip || (!intervals.length && !attempt.miss)) { badge.textContent = ''; return; }
+  for (const {k,gap,slow} of intervals) {
+    f.gaps.push(gap);
+    if (f.gaps.length > 100) f.gaps.shift();
+    // ペースメーカー用の間隔だけは判定のオン・オフにかかわらず更新する。
+    if (!S.flowEnabled) continue;
+    const samples = f.keys[k] ??= [];
+    samples.push(slow);
+    if (samples.length > 20) samples.shift();
+  }
+  if (!S.flowEnabled) return;
+  f.words++;
+  const stop = intervals.find(x=>x.slow);
+  if (attempt.miss) badge.textContent = '前の単語・ミスあり';
+  else if (stop) badge.textContent = '前の単語・' + label(stop.k) + ' の前でひと休み';
+  else {
+    f.smooth++;
+    badge.className = '';
+    badge.textContent = '✓ なめらか！';
+  }
+}
+
+// 日付別に集計値のみ保存。前後比較用の打鍵列はメモリ内だけで保持。
+function localDay(d = new Date()) {
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+function ordinal(key) { return Date.parse(key+'T00:00:00Z') / 86400000; }
+function totals() { return { count:0, correct:0, intervals:0, timedCorrect:0, ms:0 }; }
+function accumulate(out,item) {
+  for (const k of Object.keys(out)) out[k] += item[k];
+  return out;
+}
+function dailyRate(t) { return t.intervals >= 5 && t.ms > 0 ? 60000*t.timedCorrect/t.ms : null; }
+function dailyAcc(t) { return t.count ? 100*t.correct/t.count : null; }
+function rateText(t) { return dailyRate(t) == null ? '—' : String(Math.round(dailyRate(t))); }
+function accText(t) { return dailyAcc(t) == null ? '—' : dailyAcc(t).toFixed(1)+'%'; }
+let previousAt = null, currentDay = '', tailKeys = [], baselineKeys = null, sprintPlayed = false;
+function resetSegment() {
+  previousAt = null; tailKeys = []; baselineKeys = null; sprintPlayed = false;
+}
+function switchSegment() {
+  if (!fast) baselineKeys = tailKeys.length === 20 ? tailKeys : null;
+  else if (!sprintPlayed) baselineKeys = null;
+  previousAt = null; tailKeys = []; sprintPlayed = false;
+}
+function sampleTotals(items) {
+  const sum = totals();
+  items.forEach(({ok,gap},i) => {
+    sum.count++; sum.correct += Number(ok);
+    if (i && gap) { sum.ms += gap; sum.intervals++; sum.timedCorrect += Number(ok); }
+  });
+  return sum;
+}
+function recordDaily(ok,now) {
+  const key = localDay();
+  if (currentDay !== key) { resetSegment(); currentDay = key; }
+  const day = state.daily[key] ??= { steady:totals(), fast:totals(), free:totals(), challenges:0,
+    comparisons:0, before:totals(), after:totals() };
+  const t = fast ? day.fast : S.interval ? day.steady : day.free;
+  const delta = previousAt === null ? 0 : now - previousAt;
+  const gap = delta > 0 && delta < 5000 ? delta : 0;
+  previousAt = now;
+  t.count++; t.correct += Number(ok);
+  if (gap) { t.ms += gap; t.intervals++; t.timedCorrect += Number(ok); }
+  if (fast) {
+    if (!sprintPlayed) day.challenges++;
+    sprintPlayed = true;
+  } else if (S.interval) {
+    tailKeys.push({ok,gap});
+    if (tailKeys.length > 20) tailKeys.shift();
+    if (baselineKeys && tailKeys.length === 20) {
+      const a = sampleTotals(baselineKeys), b = sampleTotals(tailKeys);
+      if (dailyRate(a) !== null && dailyRate(b) !== null) {
+        accumulate(day.before,a); accumulate(day.after,b); day.comparisons++;
+      }
+      baselineKeys = null;
+    }
+  }
+}
+let growthMode = 'steady', rangeDays = 30;
+for (const id of ['modes','ranges']) {
+  ui(id).onclick = e => {
+    const value = e.target.dataset.value;
+    if (!value) return;
+    if (id === 'modes') growthMode = value; else rangeDays = Number(value);
+    renderGrowth();
+  };
+}
+function drawTrend(id,rows,getValue,isAcc) {
+  const values = rows.map(r=>({ ...r, value:getValue(r.t) })).filter(r=>r.value !== null);
+  const host = ui(id);
+  ui(id+'Latest').textContent = '';
+  if (!values.length) { host.innerHTML = '<p class="note">もう少し続けると速さを表示できます。</p>'; return; }
+  const W = Math.max(288,ui('growthPanel').clientWidth - 44), H = 145;
+  const start = ordinal(rows[0].key), end = ordinal(rows.at(-1).key);
+  const points = values.map(r=>r.value);
+  const low = isAcc ? Math.min(90,Math.floor(Math.min(...points)/5)*5) :
+    Math.max(0,Math.floor(Math.min(...points)*.85/10)*10);
+  const high = isAcc ? 100 : Math.max(low+20,Math.ceil(Math.max(...points)*1.1/10)*10);
+  const left = 40, right = W-26;
+  const x = k => end===start ? (left+right)/2 : left+(ordinal(k)-start)*(right-left)/(end-start);
+  const y = v => 111-(v-low)*92/(high-low);
+  const color = isAcc ? '#6fd3a0' : '#92b9ff';
+  const short = k => k.slice(5).replace('-','/');
+  const format = v => isAcc ? v.toFixed(1)+'%' : Math.round(v)+' 打/分';
+  const last = values.at(-1);
+  let svg = '<svg role="img" aria-label="'+(isAcc?'正確さ':'速さ')+'の推移、最新 '+format(last.value)+'" viewBox="0 0 '+W+' '+H+'">';
+  if (isAcc) svg += `<rect x="${left}" y="${y(98)}" width="${right-left}" height="${y(95)-y(98)}" fill="#6fd3a026"/>`;
+  for (const v of [low,(low+high)/2,high]) {
+    svg += `<path d="M${left} ${y(v)} H${right}" stroke="#343945" stroke-dasharray="3 3"/><text x="${left-6}" y="${y(v)+4}" fill="#acb4c2" font-size="11" text-anchor="end">${v}</text>`;
+  }
+  const labels = [rows[0]];
+  const mid = rows[Math.floor(rows.length/2)];
+  if (x(mid.key)-left>55 && right-x(mid.key)>55) labels.push(mid);
+  if (end!==start) labels.push(rows.at(-1));
+  for (const r of labels) svg += `<text x="${x(r.key)}" y="138" font-size="11" fill="#b6bfce" text-anchor="middle">${short(r.key)}</text>`;
+  for (const r of rows) if (r.day.challenges) svg += `<circle cx="${x(r.key)}" cy="121" r="2.5" fill="#ffc170"/>`;
+  svg += `<polyline points="${values.map(r=>x(r.key)+','+y(r.value)).join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
+  for (const r of values) svg += `<circle cx="${x(r.key)}" cy="${y(r.value)}" r="${r===last?4:values.length>50?1.5:3}" fill="${color}"><title>${r.key}　${format(r.value)}</title></circle>`;
+  svg += '</svg>';
+  ui(id+'Latest').textContent = short(last.key)+'　'+format(last.value);
+  host.innerHTML = svg;
+}
+function renderGrowth() {
+  for (const b of ui('growthPanel').querySelectorAll('[data-value]')) {
+    b.setAttribute('aria-pressed',String(b.dataset.value === growthMode || b.dataset.value === String(rangeDays)));
+  }
+  const today = ordinal(localDay());
+  const rows = Object.entries(state.daily).filter(([key,day]) => {
+    const age = today-ordinal(key);
+    return day[growthMode].count && age>=0 && (!rangeDays || age<rangeDays);
+  }).sort(([a],[b])=>a.localeCompare(b)).map(([key,day])=>({key,day,t:day[growthMode]}));
+  ui('growthEmpty').hidden = rows.length>0;
+  ui('growthData').hidden = !rows.length;
+  if (!rows.length) {
+    ui('growthEmpty').textContent = 'この期間に'+ui('modes').querySelector('[aria-pressed=true]').textContent+'の記録はありません。練習を始めると、ここに日ごとの変化が表示されます。';
+    return;
+  }
+  const sum = totals(), before = totals(), after = totals();
+  let pairs = 0;
+  for (const r of rows) {
+    accumulate(sum,r.t); accumulate(before,r.day.before); accumulate(after,r.day.after);
+    pairs += r.day.comparisons;
+  }
+  ui('daysPlayed').textContent = rows.length+'日';
+  ui('avgRate').textContent = rateText(sum);
+  ui('avgAcc').textContent = accText(sum);
+  drawTrend('rateChart',rows,dailyRate,false);
+  drawTrend('accChart',rows,dailyAcc,true);
+  ui('compareBox').hidden = growthMode !== 'steady';
+  ui('comparison').textContent = pairs ? '比較できた挑戦 '+pairs+'回\n速さ　'+rateText(before)+' → '+rateText(after)+' 打/分\n正確さ　'+accText(before)+' → '+accText(after) : '速度挑戦の前後で精度重視を各20打以上続けると、ここに結果が出ます。';
+  ui('dailyRows').innerHTML = rows.slice().reverse().map(({key,day,t})=>
+    `<tr><td>${esc(key.replaceAll('-','/'))}</td><td>${t.count}</td><td>${rateText(t)}</td><td>${accText(t)}</td><td>${day.challenges}</td></tr>`).join('');
+}
+window.addEventListener('resize',()=>{ if (ui('growthPanel').classList.contains('open')) renderGrowth(); });
+
+function duration() { return (fast ? S.sprint : S.steady * 60) * 1000; }
+function tick() {
+  if (!running || !S.interval) return;
+  const now = performance.now();
+  elapsed += now - lastTick;
+  lastTick = now;
+  while (elapsed >= duration()) {
+    elapsed -= duration();
+    switchSegment();
+    fast = !fast;
+    breakRhythm();
+    showBand();
+  }
+  showClock();
+}
+function showClock() {
+  const seconds = Math.ceil((duration() - elapsed) / 1000);
+  const time = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0');
+  ui('track').hidden = !S.interval;
+  ui('left').style.transform = 'scaleX(' + (1 - elapsed / duration()) + ')';
+  const caption = S.interval ? (fast ? '精度重視まで ' : '速度挑戦まで ') + time : '時間制限なし';
+  if (ui('clock').textContent !== caption) ui('clock').textContent = caption;
+}
+function showBand() {
+  const hits = windows[Number(fast)];
+  const n = hits.length;
+  const pct = n ? 100 * hits.filter(Boolean).length / n : 0;
+  const level = pct > 98 ? 2 : pct >= 95 ? 1 : 0;
+  ui('coach').classList.toggle('fast',fast);
+  ui('band').classList.toggle('challenge',fast);
+  ui('band').style.setProperty('--tone', n ? ['#ffad69','var(--ok)','var(--accent)'][level] : 'var(--sub)');
+  const phase = fast ? '速度挑戦' : S.interval ? '精度重視' : 'エンドレス';
+  if (ui('phase').textContent !== phase) ui('phase').textContent = phase;
+  ui('sample').textContent = '直近' + n + '打';
+  ui('rate').textContent = n ? Math.round(pct * 10) / 10 + '%' : '—';
+  const advice = fast ? 'より速く！' : n < 10 ? '目標 95〜98%' :
+    ['もっとゆっくり！','その調子！','より速く！'][level];
+  if (ui('advice').textContent !== advice) ui('advice').textContent = advice;
+}
+function resetInterval() {
+  resetSegment();
+  if (fast) breakRhythm();
+  fast = false; elapsed = 0; lastTick = performance.now();
+  ui('timing').disabled = !S.interval;
+  ui('plan').textContent = S.interval ? '精度重視 ' + S.steady + '分 → 速度挑戦 ' + S.sprint + '秒を繰り返す' : 'エンドレス練習';
+  showClock(); showBand(); refreshPace();
+}
+setInterval(tick, 200);
 function onType(k) {
+  tick();
+  const stats = fast ? state.speed : state;
   const exp = expectedKey();
   if (!exp) return;
-  if (tryKey(k)) {
-    ks(k).att++; state.total++; session.count++;
+  const ok = tryKey(k);
+  recordDaily(ok,performance.now());
+  measureKey(k, ok, performance.now());
+  if (!fast) checkGoal(ok);
+  const hits = windows[Number(fast)];
+  hits.push(ok);
+  if (hits.length > 100) hits.shift();
+  showBand();
+  stats.total++; session.count++;
+  if (ok) {
+    ks(stats,k).att++;
     session.times.push(performance.now());
     beep('ok'); flashKey(k, 'hit');
-    if (idx >= word.units.length) { save(); startWord(); return; }
+    if (idx >= word.units.length) { finishRhythm(stats.flow); save(); startWord(); updateHeader(); return; }
   } else {
-    ks(exp).att++; ks(exp).miss++; state.total++; state.totalMiss++;
-    session.count++; session.miss++;
-    const key = exp + '>' + k; state.pairs[key] = (state.pairs[key] || 0) + 1;
-    recentMiss[exp] = (recentMiss[exp] || 0) + 1;
+    ks(stats,exp).att++; ks(stats,exp).miss++; stats.totalMiss++;
+    session.miss++;
+    const key = exp + '>' + k; stats.pairs[key] = (stats.pairs[key] || 0) + 1;
+    if (!fast) recentMiss[exp] = (recentMiss[exp] || 0) + 1;
     // その単語で初めてのミスなら、次の単語をミスしたキー狙いに差し替える
-    if (!missedThisWord && state.settings.adaptive && state.settings.focus > 0) {
+    if (!fast && !missedThisWord && state.settings.adaptive && state.settings.focus > 0) {
       missedThisWord = true;
       const fw = pickFocusWord(exp, Math.random() * 100 < state.settings.enRatio ? 'en' : 'ja');
       if (fw) nextWord = fw;
@@ -616,13 +1106,20 @@ setInterval(() => running && updateHeader(), 1000);
 
 /* ======================== 開始・一時停止 ======================== */
 const overlay = document.getElementById('overlay');
-overlay.addEventListener('click', () => { if (!running) start(); });
+ui('setup').onclick = e => { e.stopPropagation(); openPanel('settings'); };
+overlay.addEventListener('click', () => { if (!running && !document.querySelector('.panel.open')) start(); });
 function start() {
-  ac(); running = true; overlay.classList.add('hidden');
-  if (!word) startWord(); else render();
+  ac(); lastTick = performance.now(); running = true; overlay.classList.add('hidden');
+  if (attempt.moving) attempt.origin += lastTick - attempt.pausedAt;
+  if (!word) startWord(); else { render(); refreshPace(); }
 }
 function pause() {
-  running = false; save();
+  tick(); running = false;
+  previousAt = null;
+  if (attempt.started) attempt.skip = true;
+  attempt.pausedAt = performance.now();
+  ghostMotion?.pause();
+  save();
   document.getElementById('ovTitle').textContent = '一時停止中';
   document.getElementById('ovBody').innerHTML = `今回 ${session.count} 打・正確さ ${session.count ? Math.round((1 - session.miss / session.count) * 1000) / 10 : '—'}%`;
   overlay.classList.remove('hidden');
@@ -657,14 +1154,19 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 document.addEventListener('visibilitychange', () => { if (document.hidden && running) pause(); });
 
 /* ======================== 設定パネル ======================== */
-const panels = { settings: document.getElementById('settingsPanel'), stats: document.getElementById('statsPanel') };
+const panels = { growth:ui('growthPanel'), settings: document.getElementById('settingsPanel'), stats: document.getElementById('statsPanel') };
 function closePanels() { Object.values(panels).forEach(p => p.classList.remove('open')); }
 function openPanel(name) {
   if (running) pause();
   closePanels(); panels[name].classList.add('open');
   if (name === 'stats') renderStats();
+  if (name === 'growth') {
+    ui('growthPanel').scrollTop = 0;
+    renderGrowth();
+  }
   document.activeElement?.blur();
 }
+ui('btnGrowth').onclick = ui('openGrowth').onclick = e => { e.stopPropagation(); openPanel('growth'); };
 document.getElementById('btnSettings').onclick = () => openPanel('settings');
 document.getElementById('btnStats').onclick = () => openPanel('stats');
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { closePanels(); b.blur(); });
@@ -686,7 +1188,20 @@ function bindCheck(id, key, after) {
   const el = document.getElementById(id); el.checked = S[key];
   el.onchange = () => { S[key] = el.checked; save(); after && after(); };
 }
-function applyView() { kbd.classList.toggle('hidden', !S.keyboard); if (word) render(); }
+function applyView() { refreshPace(); kbd.classList.toggle('hidden', !S.keyboard); if (word) render(); }
+bindRange('bias','bias','biasLabel',v => (v > 0 ? '+' : '') + v + '%');
+ui('bias').addEventListener('input', () => { resetGoal(); refreshPace(); });
+bindCheck('pacer','pacer',refreshPace);
+bindCheck('showFlow','flowEnabled',() => {
+  if (attempt.started) attempt.skip = true;
+  ui('flow').textContent = '';
+  refreshPace();
+});
+bindRange('steady','steady','steadyLabel',v => v + '分');
+bindRange('sprint','sprint','sprintLabel',v => v + '秒');
+for (const id of ['steady','sprint']) ui(id).addEventListener('input', resetInterval);
+bindCheck('interval','interval',resetInterval);
+resetInterval();
 bindCheck('optKeyboard', 'keyboard', applyView);
 bindCheck('optHint', 'hint', applyView);
 bindCheck('optGuide', 'guide', applyView);
@@ -695,12 +1210,26 @@ applyView();
 
 /* ======================== 記録パネル ======================== */
 function label(k) { return k === '-' ? 'ー' : k.toUpperCase(); }
+function renderPairs(stats, id) {
+  const pairs = Object.entries(stats.pairs).sort((a, b) => b[1] - a[1]).slice(0, 20);
+  ui(id).innerHTML = pairs.length
+    ? pairs.map(([p, n]) => { const [a, b] = p.split('>'); return `<tr><td class="pair">${label(a)}<span class="arrow">→</span>${esc(label(b))}</td><td class="n">${n}回</td></tr>`; }).join('')
+    : '<tr><td class="note">まだ記録がありません</td></tr>';
+}
 function renderStats() {
   document.getElementById('tTotal').textContent = state.total.toLocaleString();
   document.getElementById('tAcc').textContent = state.total ? Math.round((1 - state.totalMiss / state.total) * 1000) / 10 + '%' : '—';
   document.getElementById('tStrength').textContent = Math.round(strength() * 100) + '%';
   document.getElementById('tMiss').textContent = state.totalMiss.toLocaleString();
 
+  for (const [id,f] of [['normalFlow',state.flow],['fastFlow',state.speed.flow]]) {
+    ui(id).textContent = f.words ? f.smooth + ' / ' + f.words + ' 語' : '—';
+  }
+  const slowKeys = KEYS.filter(k => hesitationWeight(k)).sort((a,b)=>hesitationWeight(b)-hesitationWeight(a));
+  ui('hesitations').innerHTML = slowKeys.map(k => {
+    const samples = state.flow.keys[k];
+    return '<tr><td>' + label(k) + '</td><td class="n">' + samples.length + '回中 ' + samples.filter(Boolean).length + '回</td></tr>';
+  }).join('') || '<tr><td class="note">まだ該当するキーはありません</td></tr>';
   const wk = weakKeys().slice(0, 4);
   document.getElementById('focusNow').innerHTML = wk.length ? wk.map(x => label(x.k)).join('　') : '<span class="note">まだありません（ミスすると表示されます）</span>';
   const heat = document.getElementById('heat'); buildKeyboard(heat, true);
@@ -714,10 +1243,12 @@ function renderStats() {
     e.title = `${label(e.dataset.k)}：${st.att}回中 ${st.miss}回ミス（${Math.round(rate * 1000) / 10}%）`;
   });
 
-  const pairs = Object.entries(state.pairs).sort((a, b) => b[1] - a[1]).slice(0, 20);
-  document.getElementById('pairTable').innerHTML = pairs.length
-    ? pairs.map(([p, n]) => { const [a, b] = p.split('>'); return `<tr><td class="pair">${label(a)}<span class="arrow">→</span>${esc(label(b))}</td><td class="n">${n}回</td></tr>`; }).join('')
-    : '<tr><td class="note">まだ記録がありません</td></tr>';
+  const speed = state.speed;
+  ui('fastTotal').textContent = speed.total.toLocaleString();
+  ui('fastMiss').textContent = speed.totalMiss.toLocaleString();
+  ui('fastAcc').textContent = speed.total ? Math.round((1-speed.totalMiss/speed.total)*1000)/10 + '%' : '—';
+  renderPairs(state, 'pairTable');
+  renderPairs(speed, 'fastPairs');
 
   const keys = KEYS.map(k => ({ k, ...(state.keyStats[k] || { att: 0, miss: 0 }) })).filter(x => x.att >= 5)
     .sort((a, b) => b.miss / b.att - a.miss / a.att).slice(0, 10);
@@ -726,12 +1257,21 @@ function renderStats() {
     : '<tr><td class="note">各キーを5回以上打つと表示されます</td></tr>';
 }
 document.getElementById('btnExport').onclick = () => {
-  const blob = new Blob([JSON.stringify({ keyStats: state.keyStats, pairs: state.pairs, total: state.total, totalMiss: state.totalMiss }, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ keyStats: state.keyStats, pairs: state.pairs, total: state.total, totalMiss: state.totalMiss, speed: state.speed, flow:state.flow, daily:state.daily }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = `typing-record-${new Date().toISOString().slice(0, 10)}.json`; a.click();
 };
 document.getElementById('btnReset').onclick = () => {
-  if (!confirm('打ち間違いの記録と、苦手キーの集計をすべて消します。元に戻せません。よろしいですか？')) return;
+  if (!confirm('精度重視・エンドレス・速度挑戦の累計、成長の記録、入力の好みをすべて消します。元に戻せません。よろしいですか？')) return;
+  state.daily = {}; resetSegment();
+  state.speed = emptySpeed();
+  state.flow = emptyFlow(); state.speed.flow = emptyFlow();
+  resetGoal(); beginRhythm();
+  if (word && romajiParts().typed) { attempt.started = true; breakRhythm(); }
+  ui('flow').textContent = ''; ui('flow').className = 'plain';
+  for (const k of Object.keys(recentMiss)) delete recentMiss[k];
+  windows.forEach(hits => hits.length = 0);
+  showBand();
   state.keyStats = {}; state.pairs = {}; state.total = 0; state.totalMiss = 0; state.prefs = {};
   save(); renderStats();
 };
